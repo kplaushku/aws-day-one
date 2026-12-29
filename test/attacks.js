@@ -81,6 +81,8 @@ export const attacks = {
       'Job on main takes staging', job('staging')],
     ['Job in the staging environment takes production', job('production', { environment: 'staging' }),
       'Job in the production environment', job('production', production)],
+    ['Job in the production environment takes staging', job('staging', production),
+      'Job without an environment', job('staging')],
     ['Push to another branch takes staging', job('staging', { ref: 'refs/heads/feature' }),
       'Push to main takes staging', job('staging')],
     ['Tag called main takes staging', job('staging', { ref: 'refs/tags/main' }),
