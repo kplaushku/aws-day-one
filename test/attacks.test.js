@@ -54,6 +54,13 @@ test('the requests aim at resources that the plan creates', () => {
   assert.ok(names.boundary.endsWith(`:policy/${name('module.github_deploy.aws_iam_policy.boundary')}`))
 })
 
+test('a request that the simulator does not understand is an error and not a denial', async () => {
+  const [[, , , [push]]] = Object.values(attacks)[0]
+  const claim = 'token.actions.githubusercontent.com:event_name'
+  await assert.rejects(evaluate(plan, { ...push, context: { ...push.context, [claim]: 'push' } }), /does not support .*event_name/)
+  await assert.rejects(evaluate(plan, { ...push, action: 'sts:AssumeRoleWithTypo' }), /invalid.action/)
+})
+
 test('subjects are written the way GitHub documents them', () => {
   assert.equal(subject({}, false), 'repo:octo-org/octo-repo:ref:refs/heads/main')
   assert.equal(subject({}, true), 'repo:octo-org@123456/octo-repo@456789:ref:refs/heads/main')

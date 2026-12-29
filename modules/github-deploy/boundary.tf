@@ -12,10 +12,18 @@ resource "aws_iam_policy" "boundary" {
     Version = "2012-10-17"
     Statement = [for statement in [
       {
-        Sid       = "Services"
-        Effect    = "Allow"
-        NotAction = ["account:*", "iam:*", "organizations:*", "sts:Assume*"]
-        Resource  = "*"
+        Sid    = "Services"
+        Effect = "Allow"
+        NotAction = [
+          "account:*",
+          "iam:*",
+          "identitystore:*",
+          "organizations:*",
+          "sso-directory:*",
+          "sso:*",
+          "sts:Assume*",
+        ]
+        Resource = "*"
       },
       {
         Sid    = "ReadTheOthers"

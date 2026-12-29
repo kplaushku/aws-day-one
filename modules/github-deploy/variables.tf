@@ -48,7 +48,7 @@ variable "roles" {
 }
 
 variable "protected_arns" {
-  description = "Resources that no deploy role may touch, whatever policies it has. The other modules output theirs under the same name."
+  description = "Denied to every deploy role, whatever policies it has. The other modules output what they create under the same name."
   type        = list(string)
   default     = []
 }

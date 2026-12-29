@@ -11,6 +11,7 @@ const trail = edits('modules/audit-trail/main.tf')
 const alarm = edits('modules/audit-trail/alarm.tf')
 const spend = edits('modules/spend-alarm/main.tf')
 const defaults = edits('modules/account-defaults/main.tf')
+const analyzers = edits('modules/account-defaults/outputs.tf')
 const example = edits('examples/small-team/main.tf')
 
 const ref = '"${local.issuer}:ref" = each.value.ref'
@@ -29,9 +30,10 @@ export const seenByAttacks = [
   trust('Subjects with ids are not accepted', '"${role.repository.owner}@${role.repository.owner_id}/${role.repository.name}@${role.repository.id}",', ''),
   trust('Deploy roles have no boundary', 'permissions_boundary = local.boundary_arn', ''),
 
-  boundary('The boundary allows all of IAM', '"iam:*", "organizations:*"', '"organizations:*"'),
-  boundary('The boundary allows the organization', '"iam:*", "organizations:*"', '"iam:*"'),
-  boundary('The boundary allows assuming any role', ', "sts:Assume*"]', ']'),
+  boundary('The boundary allows all of IAM', '          "iam:*",\n', ''),
+  boundary('The boundary allows IAM Identity Center', '"identitystore:*",', '', '"sso-directory:*",', '', '"sso:*",', ''),
+  boundary('The boundary allows the organization', '"organizations:*",', ''),
+  boundary('The boundary allows assuming any role', '"sts:Assume*",', ''),
   boundary('IAM is not limited to the application path', '${type}${local.app_path}*', '${type}/*'),
   boundary('New roles need no boundary', '["iam:CreateRole", "iam:PutRolePermissionsBoundary"]', '["iam:PutRolePermissionsBoundary"]'),
   boundary('A boundary can be swapped', '["iam:CreateRole", "iam:PutRolePermissionsBoundary"]', '["iam:CreateRole"]'),
@@ -41,8 +43,10 @@ export const seenByAttacks = [
   example('The example forgets to protect the trail', 'module.audit_trail.protected_arns,', ''),
   example('The example forgets to protect the spend alarms', 'module.spend_alarm.protected_arns,', ''),
   example('The example forgets to protect the analyzers', 'module.account_defaults.protected_arns,', ''),
+  analyzers('Archive rules are not protected', 'analyzer/external-access*"', 'analyzer/external-access"'),
 
-  trail('Anybody can delete logs', '["s3:DeleteObject", "s3:DeleteObjectVersion"]', '["s3:DeleteObjectTagging"]'),
+  trail('Anybody can delete logs', '"s3:DeleteObject", "s3:DeleteObjectVersion", ', ''),
+  trail('Anybody can prolong the lock of a log', ', "s3:PutObjectRetention"]', ']'),
   trail('Anybody can upload logs', 'StringNotEquals = { "aws:PrincipalServiceName" = "cloudtrail.amazonaws.com" }', 'StringEquals = { "aws:PrincipalServiceName" = "none" }'),
   trail('Any trail can write into the bucket', '"aws:SourceArn" = local.trail_arn\n', '\n'),
   trail('The bucket answers without TLS', '"aws:SecureTransport" = "false"', '"aws:SecureTransport" = "never"'),
