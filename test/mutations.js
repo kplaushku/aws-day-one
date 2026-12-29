@@ -11,6 +11,7 @@ const trail = edits('modules/audit-trail/main.tf')
 const alarm = edits('modules/audit-trail/alarm.tf')
 const spend = edits('modules/spend-alarm/main.tf')
 const defaults = edits('modules/account-defaults/main.tf')
+const analyzers = edits('modules/account-defaults/outputs.tf')
 const example = edits('examples/small-team/main.tf')
 
 const ref = '"${local.issuer}:ref" = each.value.ref'
@@ -41,6 +42,7 @@ export const seenByAttacks = [
   example('The example forgets to protect the trail', 'module.audit_trail.protected_arns,', ''),
   example('The example forgets to protect the spend alarms', 'module.spend_alarm.protected_arns,', ''),
   example('The example forgets to protect the analyzers', 'module.account_defaults.protected_arns,', ''),
+  analyzers('Archive rules are not protected', 'analyzer/external-access*"', 'analyzer/external-access"'),
 
   trail('Anybody can delete logs', '["s3:DeleteObject", "s3:DeleteObjectVersion"]', '["s3:DeleteObjectTagging"]'),
   trail('Anybody can upload logs', 'StringNotEquals = { "aws:PrincipalServiceName" = "cloudtrail.amazonaws.com" }', 'StringEquals = { "aws:PrincipalServiceName" = "none" }'),
