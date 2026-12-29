@@ -25,16 +25,16 @@ jobs:
           tofu_version: 1.13.14
           tofu_wrapper: false
       - run: tofu fmt -check -recursive
-      - name: Validate and test each module
+      - name: Validate everything and test each module
         env:
           TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/plugins
         run: |
           mkdir -p "$TF_PLUGIN_CACHE_DIR"
-          for module in modules/*; do
-            echo "::group::$module"
-            tofu -chdir="$module" init -input=false -lockfile=readonly
-            tofu -chdir="$module" validate
-            tofu -chdir="$module" test
+          for folder in modules/* examples/*; do
+            echo "::group::$folder"
+            tofu -chdir="$folder" init -input=false -lockfile=readonly
+            tofu -chdir="$folder" validate
+            if test -d "$folder/tests"; then tofu -chdir="$folder" test; fi
             echo "::endgroup::"
           done
 

@@ -1,0 +1,14 @@
+region            = "eu-west-1"
+emails            = ["cloud@example.com"]
+monthly_limit_usd = 200
+retention_days    = 1
+
+# null only if `aws ce get-anomaly-monitors` prints no monitor of AWS services
+anomaly_monitor_arn = "arn:aws:ce::123456789012:anomalymonitor/00000000-0000-0000-0000-000000000000"
+
+repository = {
+  owner    = "octo-org"
+  owner_id = 123456
+  name     = "octo-repo"
+  id       = 456789
+}
