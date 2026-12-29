@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  modules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.13.14
+          tofu_wrapper: false
+      - run: tofu fmt -check -recursive
+      - name: Validate and test each module
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/plugins
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for module in modules/*; do
+            echo "::group::$module"
+            tofu -chdir="$module" init -input=false -lockfile=readonly
+            tofu -chdir="$module" validate
+            tofu -chdir="$module" test
+            echo "::endgroup::"
+          done
+
+  ci:
+    if: always()
+    needs: [modules]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Every job has to have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do test "$result" = success; done
