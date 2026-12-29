@@ -43,12 +43,13 @@ export async function openLab() {
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => close().then(() => process.exit(1)))
 
   const write = (file, text) => execFileSync('docker', ['exec', '-i', tofu, 'sh', '-c', `cat > '${file}'`], { input: text })
+  let running = ''
 
   const lab = {
     close,
     write,
     exec: (...args) => docker('exec', tofu, ...args),
-    tofu: (folder, ...args) => docker('exec', '-w', folder, tofu, 'tofu', ...args),
+    tofu: (folder, ...args) => docker('exec', '-w', folder, '-e', `TF_REATTACH_PROVIDERS=${running}`, tofu, 'tofu', ...args),
     async plan(source = '/src') {
       const example = `${source}/examples/small-team`
       await lab.tofu(example, 'plan', '-input=false', '-no-color', '-out=tfplan')
@@ -72,6 +73,11 @@ export async function openLab() {
 
     await lab.tofu('/src/examples/small-team', 'init', '-input=false', '-lockfile=readonly')
     await lab.exec('sh', '-c', 'for i in $(seq 60); do wget -q -O /dev/null http://moto:5000/moto-api/ && exit; sleep 1; done; exit 1')
+
+    await docker('exec', '-d', '-w', '/src/examples/small-team', tofu, 'sh', '-c',
+      '.terraform/providers/registry.opentofu.org/hashicorp/aws/*/*/terraform-provider-aws* -debug > /provider.log 2>&1')
+    const address = await lab.exec('sh', '-c', "for i in $(seq 60); do grep -o '{\"registry.*}' /provider.log && exit; sleep 1; done; cat /provider.log; exit 1")
+    running = address.replace('registry.terraform.io', 'registry.opentofu.org')
     return lab
   } catch (error) {
     await close()
