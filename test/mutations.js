@@ -44,7 +44,8 @@ export const seenByAttacks = [
   example('The example forgets to protect the analyzers', 'module.account_defaults.protected_arns,', ''),
   analyzers('Archive rules are not protected', 'analyzer/external-access*"', 'analyzer/external-access"'),
 
-  trail('Anybody can delete logs', '["s3:DeleteObject", "s3:DeleteObjectVersion"]', '["s3:DeleteObjectTagging"]'),
+  trail('Anybody can delete logs', '"s3:DeleteObject", "s3:DeleteObjectVersion", ', ''),
+  trail('Anybody can prolong the lock of a log', ', "s3:PutObjectRetention"]', ']'),
   trail('Anybody can upload logs', 'StringNotEquals = { "aws:PrincipalServiceName" = "cloudtrail.amazonaws.com" }', 'StringEquals = { "aws:PrincipalServiceName" = "none" }'),
   trail('Any trail can write into the bucket', '"aws:SourceArn" = local.trail_arn\n', '\n'),
   trail('The bucket answers without TLS', '"aws:SecureTransport" = "false"', '"aws:SecureTransport" = "never"'),

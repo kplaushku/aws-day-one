@@ -132,11 +132,13 @@ export const attacks = {
       'Reads which organization it is in', deploy('organizations:DescribeOrganization', '*')],
   ],
 
-  'Erasing the logs as an administrator': [
+  'Log tampering by an administrator': [
     ['Deletes a log file', administrator('s3:DeleteObjectVersion', log),
       'Reads a log file', administrator('s3:GetObjectVersion', log)],
     ['Hides a log file behind a delete marker', administrator('s3:DeleteObject', log),
       'Lists the log files', administrator('s3:ListBucket', names.bucket)],
+    ['Locks a log file for a hundred years', administrator('s3:PutObjectRetention', log),
+      'Reads how long a log file is locked', administrator('s3:GetObjectRetention', log)],
     ['Uploads a forged log file over a real one', administrator('s3:PutObject', log, delivery),
       'CloudTrail delivers a log file', service('cloudtrail.amazonaws.com', names.trail, 's3:PutObject', log, delivery)],
     ['Reads a log file without TLS', administrator('s3:GetObject', log, { 'aws:SecureTransport': 'false' }),
@@ -164,7 +166,7 @@ export const tampering = [
     'Turns on Insights', call('cloudtrail', 'PutInsightSelectors', { trailName: 'audit-trail' })],
   ['Rewrites the policy of the log bucket', call('s3', 'PutBucketPolicy', { bucketName: 'audit-trail-123456789012' }),
     'Rewrites the policy of another bucket', call('s3', 'PutBucketPolicy', { bucketName: 'orders' })],
-  ['Shortens the lock for new logs', call('s3', 'PutBucketObjectLockConfiguration', { bucketName: 'audit-trail-123456789012' }),
+  ['Changes the lock for new logs', call('s3', 'PutBucketObjectLockConfiguration', { bucketName: 'audit-trail-123456789012' }),
     'Changes the lock of another bucket', call('s3', 'PutBucketObjectLockConfiguration', { bucketName: 'orders' })],
 ]
 

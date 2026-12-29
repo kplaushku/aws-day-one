@@ -111,10 +111,11 @@ resource "aws_s3_bucket_policy" "logs" {
         Condition = { StringNotEquals = { "aws:PrincipalServiceName" = "cloudtrail.amazonaws.com" } }
       },
       {
-        Sid       = "NobodyDeletes"
+        # Object Lock does not stop delete markers or longer locks
+        Sid       = "DeliveredLogsStayAsTheyAre"
         Effect    = "Deny"
         Principal = "*"
-        Action    = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Action    = ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:PutObjectRetention"]
         Resource  = "${local.bucket_arn}/*"
       },
       {
