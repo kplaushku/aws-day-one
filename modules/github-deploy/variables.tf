@@ -46,3 +46,9 @@ variable "roles" {
     error_message = "environment is the exact name of a GitHub environment, made of letters, digits, dots, dashes and underscores."
   }
 }
+
+variable "protected_arns" {
+  description = "Resources that no deploy role may touch, whatever policies it has. The other modules output theirs under the same name."
+  type        = list(string)
+  default     = []
+}

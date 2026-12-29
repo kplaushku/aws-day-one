@@ -25,8 +25,9 @@ resource "aws_iam_openid_connect_provider" "github" {
 resource "aws_iam_role" "deploy" {
   for_each = var.roles
 
-  name        = "deploy-${each.key}"
-  description = "Assumed by GitHub Actions in ${each.value.repository.owner}/${each.value.repository.name}"
+  name                 = "deploy-${each.key}"
+  description          = "Assumed by GitHub Actions in ${each.value.repository.owner}/${each.value.repository.name}"
+  permissions_boundary = local.boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -48,7 +49,7 @@ resource "aws_iam_role" "deploy" {
     }]
   })
 
-  depends_on = [aws_iam_openid_connect_provider.github]
+  depends_on = [aws_iam_openid_connect_provider.github, aws_iam_policy.boundary]
 }
 
 resource "aws_iam_role_policy_attachment" "deploy" {
