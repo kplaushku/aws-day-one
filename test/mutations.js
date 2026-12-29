@@ -30,9 +30,10 @@ export const seenByAttacks = [
   trust('Subjects with ids are not accepted', '"${role.repository.owner}@${role.repository.owner_id}/${role.repository.name}@${role.repository.id}",', ''),
   trust('Deploy roles have no boundary', 'permissions_boundary = local.boundary_arn', ''),
 
-  boundary('The boundary allows all of IAM', '"iam:*", "organizations:*"', '"organizations:*"'),
-  boundary('The boundary allows the organization', '"iam:*", "organizations:*"', '"iam:*"'),
-  boundary('The boundary allows assuming any role', ', "sts:Assume*"]', ']'),
+  boundary('The boundary allows all of IAM', '          "iam:*",\n', ''),
+  boundary('The boundary allows IAM Identity Center', '"identitystore:*",', '', '"sso-directory:*",', '', '"sso:*",', ''),
+  boundary('The boundary allows the organization', '"organizations:*",', ''),
+  boundary('The boundary allows assuming any role', '"sts:Assume*",', ''),
   boundary('IAM is not limited to the application path', '${type}${local.app_path}*', '${type}/*'),
   boundary('New roles need no boundary', '["iam:CreateRole", "iam:PutRolePermissionsBoundary"]', '["iam:PutRolePermissionsBoundary"]'),
   boundary('A boundary can be swapped', '["iam:CreateRole", "iam:PutRolePermissionsBoundary"]', '["iam:CreateRole"]'),
