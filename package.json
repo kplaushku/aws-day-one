@@ -1,0 +1,19 @@
+{
+  "name": "aws-day-one",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Attack tests for the modules in this repository",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "attacks": "node test/report.js",
+    "mutate": "node test/mutate.js"
+  },
+  "devDependencies": {
+    "@actsecurity/iam-simulate": "0.1.219"
+  }
+}
