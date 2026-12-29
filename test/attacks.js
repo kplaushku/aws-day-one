@@ -47,7 +47,7 @@ const pullRequest = (role, claims) => ['colleague', 'outsider'].flatMap((actor) 
   job(role, { ...claims, event: 'pull_request', ref: 'refs/pull/7/merge', actor }))
 
 const deploy = (actions, resource, context = {}) => [actions].flat().map((action) =>
-  ({ principal: `arn:aws:sts::${account}:assumed-role/deploy-staging/github`, action, resource, context }))
+  ({ principal: `arn:aws:sts::${account}:assumed-role/deploy-staging/github`, action, resource, context: { 'aws:SecureTransport': 'true', ...context } }))
 
 const administrator = (actions, resource, context = {}) => [actions].flat().map((action) =>
   ({ principal: `arn:aws:sts::${account}:assumed-role/Admin/alice`, action, resource, context: { 'aws:SecureTransport': 'true', ...context } }))
