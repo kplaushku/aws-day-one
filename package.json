@@ -10,7 +10,8 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "attacks": "node test/report.js"
+    "attacks": "node test/report.js",
+    "mutate": "node test/mutate.js"
   },
   "devDependencies": {
     "@actsecurity/iam-simulate": "0.1.219"
