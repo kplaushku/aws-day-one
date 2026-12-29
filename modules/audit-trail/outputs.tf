@@ -9,10 +9,12 @@ output "trail_arn" {
 }
 
 output "protected_arns" {
-  description = "The trail and its bucket, for `protected_arns` of github-deploy."
+  description = "The trail, its bucket and its alarm, for `protected_arns` of github-deploy."
   value = [
     local.trail_arn,
     local.bucket_arn,
     "${local.bucket_arn}/*",
+    local.rule_arn,
+    local.topic_arn,
   ]
 }

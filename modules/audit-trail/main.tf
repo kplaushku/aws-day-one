@@ -9,9 +9,13 @@ locals {
   partition  = data.aws_partition.current.partition
   regional   = "${data.aws_region.current.region}:${local.account_id}"
 
+  # built from names to avoid a dependency cycle
   bucket_name = "${var.name}-${local.account_id}"
+  alarm_name  = "${var.name}-tampering"
   bucket_arn  = "arn:${local.partition}:s3:::${local.bucket_name}"
   trail_arn   = "arn:${local.partition}:cloudtrail:${local.regional}:trail/${var.name}"
+  rule_arn    = "arn:${local.partition}:events:${local.regional}:rule/${local.alarm_name}"
+  topic_arn   = "arn:${local.partition}:sns:${local.regional}:${local.alarm_name}"
 }
 
 resource "aws_cloudtrail" "this" {

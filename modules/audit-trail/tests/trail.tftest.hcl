@@ -2,6 +2,13 @@ mock_provider "aws" {
   mock_data "aws_caller_identity" {
     defaults = { account_id = "123456789012" }
   }
+  mock_resource "aws_sns_topic" {
+    defaults = { arn = "arn:aws:sns:eu-west-1:123456789012:audit-trail-tampering" }
+  }
+}
+
+variables {
+  emails = ["cloud@example.com"]
 }
 
 run "the_trail_and_its_bucket" {
@@ -49,6 +56,14 @@ run "the_trail_and_its_bucket" {
     ])
     error_message = "All four public access settings of the log bucket must be on."
   }
+}
+
+run "an_alarm_for_nobody_is_refused" {
+  command = plan
+  variables {
+    emails = []
+  }
+  expect_failures = [var.emails]
 }
 
 run "no_retention_is_refused" {

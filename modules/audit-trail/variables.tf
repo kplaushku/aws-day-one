@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name of the trail. The bucket is called NAME-ACCOUNT_ID."
+  description = "Name of the trail. The bucket is called NAME-ACCOUNT_ID and the alarm NAME-tampering."
   type        = string
   default     = "audit-trail"
 
@@ -20,5 +20,15 @@ variable "retention_days" {
   validation {
     condition     = var.retention_days >= 1 && floor(var.retention_days) == var.retention_days
     error_message = "retention_days is a whole number of days, at least 1."
+  }
+}
+
+variable "emails" {
+  description = "Who is told when somebody touches the trail. Each address receives a confirmation link and gets nothing until it is clicked."
+  type        = set(string)
+
+  validation {
+    condition     = length(var.emails) > 0
+    error_message = "An alarm that nobody receives is not an alarm: give at least one email address."
   }
 }
